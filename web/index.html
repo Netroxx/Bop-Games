@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BOP-GAMES 2026 | Telemetria & Centro Oficial de Cronometragem</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Outfit:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Background Glow Orbs -->
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+  <div class="bg-grid"></div>
+
+  <div class="app-shell">
+    <!-- SIDEBAR NAVIGATION -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="5.5" cy="17.5" r="3.5"/>
+            <circle cx="18.5" cy="17.5" r="3.5"/>
+            <path d="M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm-3 11.5V14l-3-3 4-3 2 3h2"/>
+          </svg>
+        </div>
+        <div>
+          <span class="brand-tag">AMÉRICA LATINA</span>
+          <div class="brand-title">BOP<span>GAMES</span></div>
+        </div>
+      </div>
+
+      <div class="nav-group-label">CENTRO DE PROVA</div>
+      <nav class="side-nav">
+        <button class="nav-item active" data-view="view-dashboard">
+          <span class="nav-icon">🏆</span>
+          <span>Visão Geral & Pódio</span>
+        </button>
+        <button class="nav-item" data-view="view-live">
+          <span class="nav-icon">📡</span>
+          <span>Replay Ao Vivo (21 Etapas)</span>
+          <span class="live-dot"></span>
+        </button>
+        <button class="nav-item" data-view="view-duelo">
+          <span class="nav-icon">⚔️</span>
+          <span>Telemetria & Confronto H2H</span>
+        </button>
+        <button class="nav-item" data-view="view-etapas">
+          <span class="nav-icon">⛰️</span>
+          <span>Altimetria & Etapas (1–21)</span>
+        </button>
+        <button class="nav-item" data-view="view-gestao">
+          <span class="nav-icon">⚙️</span>
+          <span>Inscrições & Cronometragem</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-stats" id="sidebarTourSummary">
+        <div class="s-stat">
+          <span>EXTENSÃO TOTAL</span>
+          <strong id="kpiTotalKm">3.328,7 km</strong>
+        </div>
+        <div class="s-stat">
+          <span>ETAPAS OFICIAIS</span>
+          <strong>21 Etapas</strong>
+        </div>
+        <div class="s-stat">
+          <span>VELOCIDADE RECORDE</span>
+          <strong id="kpiMaxSpeed">-- km/h</strong>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button id="btnSimular" class="btn btn-gold btn-block">
+          <span>🎲</span> Gerar Nova Temporada
+        </button>
+        <div class="btn-split">
+          <button id="btnExportCsv" class="btn btn-glass" title="Exportar CSV compatível com o Java">
+            ⬇ Exportar CSV
+          </button>
+          <label class="btn btn-glass file-btn" title="Importar arquivo CSV">
+            ⬆ Importar
+            <input type="file" id="inpImportCsv" accept=".csv" hidden />
+          </label>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN WORKSPACE -->
+    <div class="workspace">
+      <!-- TOPBAR -->
+      <header class="topbar">
+        <div class="topbar-title">
+          <span class="status-pill"><span class="pulse"></span> CRONOMETRAGEM OFICIAL ATIVA</span>
+          <h1 id="pageTitle">Visão Geral & Classificação da Volta</h1>
+        </div>
+        <div class="topbar-controls">
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="inpBuscaGlobal" placeholder="Filtrar atleta, número, cidade ou equipe..." />
+          </div>
+          <select id="selFiltroEquipe" class="glass-select">
+            <option value="">Todas as Equipes</option>
+          </select>
+        </div>
+      </header>
+
+      <!-- JERSEY CARDS (ALWAYS ACCESSIBLE HERO STRIP) -->
+      <section class="jerseys-strip" id="jerseysGrid"></section>
+
+      <!-- ================================================================ -->
+      <!-- VIEW 1: VISÃO GERAL, PÓDIO & TABELA GERAL                        -->
+      <!-- ================================================================ -->
+      <section id="view-dashboard" class="view active">
+        <!-- Pódio 3D + Gráfico Evolução Top 5 -->
+        <div class="hero-grid">
+          <div class="glass-card podium-card">
+            <div class="card-head">
+              <div>
+                <span class="eyebrow">TOP 3 ACUMULADO</span>
+                <h2>Pódio Geral — 21 Etapas</h2>
+              </div>
+              <span class="chip chip-gold">Camisa Amarela</span>
+            </div>
+            <div class="podium-stage" id="podiumStage"></div>
+          </div>
+
+          <div class="glass-card chart-card">
+            <div class="card-head">
+              <div>
+                <span class="eyebrow">TELEMETRIA ACUMULADA</span>
+                <h2>Disputa pela Liderança (Gap em Segundos — Top 5)</h2>
+              </div>
+              <span class="chip">Etapas 1 → 21</span>
+            </div>
+            <div class="svg-chart-container" id="gcEvolutionChart"></div>
+            <div class="chart-legend" id="gcEvolutionLegend"></div>
+          </div>
+        </div>
+
+        <!-- Tabela Geral + Rankings Secundários -->
+        <div class="content-grid">
+          <div class="glass-card">
+            <div class="card-head">
+              <div>
+                <span class="eyebrow">CLASSIFICAÇÃO OFICIAL</span>
+                <h2>Pelotão Geral — Soma das 21 Etapas</h2>
+              </div>
+              <div class="head-meta">
+                <span class="chip" id="totalAtletasPill">0 atletas</span>
+                <span class="hint-inline">Clique em um ciclista para abrir a telemetria completa</span>
+              </div>
+            </div>
+
+            <div class="table-container">
+              <table class="pro-table" id="tabelaGeral">
+                <thead>
+                  <tr>
+                    <th>Pos</th>
+                    <th>Atleta & Origem</th>
+                    <th>Equipe</th>
+                    <th>Progresso</th>
+                    <th>Tempo Total</th>
+                    <th>Gap p/ Líder</th>
+                    <th>Ritmo Médio</th>
+                    <th>Camisas / Pts</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="side-column">
+            <div class="glass-card">
+              <div class="card-head compact">
+                <h3>🔴 Rei da Montanha (KOM)</h3>
+                <span class="chip chip-polka">Top 5</span>
+              </div>
+              <div class="bar-ranking" id="listaMontanha"></div>
+            </div>
+
+            <div class="glass-card">
+              <div class="card-head compact">
+                <h3>💚 Camisa Verde (Sprint)</h3>
+                <span class="chip chip-green">Top 5</span>
+              </div>
+              <div class="bar-ranking" id="listaSprint"></div>
+            </div>
+
+            <div class="glass-card">
+              <div class="card-head compact">
+                <h3>🛡️ Ranking Geral de Equipes</h3>
+                <span class="chip chip-cyan">Acumulado</span>
+              </div>
+              <div class="bar-ranking" id="listaEquipes"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- VIEW 2: REPLAY AO VIVO DA VOLTA (SIMULADOR ANIMADO ETAPA A ETAPA)-->
+      <!-- ================================================================ -->
+      <section id="view-live" class="view">
+        <div class="glass-card live-arena">
+          <div class="live-header">
+            <div>
+              <span class="eyebrow">TRANSMISSÃO INTERATIVA</span>
+              <h2 id="liveStageTitle">Etapa 01 de 21 — Contrarrelógio Individual</h2>
+              <p class="muted" id="liveStageSubtitle">Acompanhe como a liderança geral e a vantagem em minutos e segundos mudam etapa após etapa.</p>
+            </div>
+            <div class="live-controls">
+              <button id="btnLivePrev" class="btn btn-glass">⏮ Anterior</button>
+              <button id="btnLivePlay" class="btn btn-gold">▶ Iniciar Transmissão</button>
+              <button id="btnLiveNext" class="btn btn-glass">Próxima ⏭</button>
+              <select id="selLiveSpeed" class="glass-select">
+                <option value="1400">Velocidade 1x</option>
+                <option value="750" selected>Velocidade 2x</option>
+                <option value="380">Velocidade 4x</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Timeline clicável das 21 etapas -->
+          <div class="stage-stepper" id="liveStageStepper"></div>
+
+          <!-- Pista animada de corrida -->
+          <div class="race-track-panel">
+            <div class="track-header">
+              <span>POSIÇÃO ACUMULADA ATÉ A ETAPA <strong id="liveCurrentNum">01</strong></span>
+              <span>TEMPO ACUMULADO & DIFERENÇA PARA O CAMISA AMARELA</span>
+            </div>
+            <div id="liveRaceLanes" class="race-lanes"></div>
+          </div>
+
+          <div class="live-highlights" id="liveStageHighlights"></div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- VIEW 3: CONFRONTO DIRETO (HEAD-TO-HEAD & TELEMETRIA)             -->
+      <!-- ================================================================ -->
+      <section id="view-duelo" class="view">
+        <div class="glass-card">
+          <div class="card-head">
+            <div>
+              <span class="eyebrow">ANÁLISE COMPARATIVA OFICIAL BOP-GAMES</span>
+              <h2>Confronto Direto (Head-to-Head) — Geral & Por Etapa</h2>
+            </div>
+          </div>
+
+          <!-- Seletores Estilo Broadcast -->
+          <div class="duel-arena-header">
+            <div class="fighter-picker fighter-a">
+              <span class="fighter-tag">CICLISTA A (AZUL CIANO)</span>
+              <select id="selCiclistaA" class="fighter-select"></select>
+              <div id="cardFighterA" class="fighter-stats"></div>
+            </div>
+
+            <div class="duel-center-vs">
+              <div class="vs-orb">VS</div>
+              <div class="stage-focus-picker">
+                <label for="selEtapaDuelo"> Inspecionar Etapa Específica</label>
+                <select id="selEtapaDuelo" class="glass-select"></select>
+              </div>
+            </div>
+
+            <div class="fighter-picker fighter-b">
+              <span class="fighter-tag">CICLISTA B (CORAL NEON)</span>
+              <select id="selCiclistaB" class="fighter-select"></select>
+              <div id="cardFighterB" class="fighter-stats"></div>
+            </div>
+          </div>
+
+          <!-- Vereditos Oficiais (Geral + Etapa Escolhida + Radar) -->
+          <div class="duel-verdicts-grid">
+            <div id="vereditoGeralBox" class="verdict-card"></div>
+            <div id="vereditoEtapaBox" class="verdict-card"></div>
+            <div class="verdict-card radar-box">
+              <h4>🕸️ Radar de Performance</h4>
+              <div id="duelRadarSvg" class="radar-wrap"></div>
+            </div>
+          </div>
+
+          <!-- Gráfico Divergente (Tug of War) das 21 Etapas -->
+          <div class="tug-section">
+            <div class="tug-header">
+              <h3>Gráfico Cabo de Guerra — Diferença de Tempo nas 21 Etapas</h3>
+              <span class="muted">Barras à esquerda favorecem o Ciclista A • Barras à direita favorecem o Ciclista B (clique em qualquer etapa)</span>
+            </div>
+            <div id="tugOfWarChart" class="tug-chart"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- VIEW 4: ALTIMETRIA & RESULTADOS POR ETAPA (1 A 21)               -->
+      <!-- ================================================================ -->
+      <section id="view-etapas" class="view">
+        <!-- Seletor Visual de Cards das 21 Etapas -->
+        <div class="stages-carousel" id="stagesCarousel"></div>
+
+        <div class="stage-detail-grid">
+          <div class="glass-card">
+            <div class="card-head">
+              <div>
+                <span class="eyebrow" id="stageTerrainEyebrow">PERFIL ALTIMÉTRICO SIMULADO</span>
+                <h2 id="tituloEtapaDetalhe">Etapa 01</h2>
+                <p class="muted" id="metaEtapaDetalhe"></p>
+              </div>
+              <select id="selEtapaRanking" class="glass-select"></select>
+            </div>
+
+            <!-- Gráfico SVG de Altimetria da Etapa -->
+            <div class="elevation-box" id="elevationProfileSvg"></div>
+
+            <div class="table-container mt-16">
+              <table class="pro-table" id="tabelaEtapa">
+                <thead>
+                  <tr>
+                    <th>Pos</th>
+                    <th>Nº</th>
+                    <th>Ciclista</th>
+                    <th>Equipe</th>
+                    <th>Largada</th>
+                    <th>Chegada Est.</th>
+                    <th>Tempo Cronometrado</th>
+                    <th>Diferença</th>
+                    <th>Velocidade</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- VIEW 5: INSCRIÇÕES & CRONOMETRAGEM MANUAL                        -->
+      <!-- ================================================================ -->
+      <section id="view-gestao" class="view">
+        <div class="forms-grid">
+          <form id="formNovoCiclista" class="glass-card pro-form">
+            <div class="card-head">
+              <div>
+                <span class="eyebrow">REGISTRO DE ATLETA</span>
+                <h2>➕ Inscrever Novo Ciclista no Pelotão</h2>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label>Nome Completo do Ciclista</label>
+              <input type="text" id="inpNome" placeholder="Ex: Henrique Avancini" required />
+            </div>
+
+            <div class="form-row">
+              <div class="form-field">
+                <label>Número Dorsal (#)</label>
+                <input type="number" id="inpNumero" min="1" max="999" placeholder="109" required />
+              </div>
+              <div class="form-field">
+                <label>Equipe Oficial</label>
+                <input type="text" id="inpEquipe" placeholder="Ex: Caloi Henrique Racing" />
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label>Cidade e País de Origem</label>
+              <input type="text" id="inpCidade" placeholder="Ex: Petrópolis - Brasil" required />
+            </div>
+
+            <div class="form-field">
+              <label>Perfil Técnico do Ciclista (para geração opcional de tempos)</label>
+              <select id="inpEspecialidade">
+                <option value="allrounder">Completo / All-Rounder (Equilibrado)</option>
+                <option value="climber">Escalador Puro (Forte em Alta Montanha)</option>
+                <option value="sprinter">Velocista / Sprinter (Forte em Etapas Planas)</option>
+                <option value="tt">Especialista em Contrarrelógio</option>
+              </select>
+            </div>
+
+            <label class="switch-row">
+              <input type="checkbox" id="chkGerarEtapasAuto" checked />
+              <span>Simular automaticamente os tempos das 21 etapas para este atleta</span>
+            </label>
+
+            <button type="submit" class="btn btn-gold btn-block">Confirmar Inscrição Oficial</button>
+          </form>
+
+          <form id="formRegistrarEtapa" class="glass-card pro-form">
+            <div class="card-head">
+              <div>
+                <span class="eyebrow">CRONOMETRAGEM OFICIAL</span>
+                <h2>⏱️ Lançar / Editar Tempo de Etapa</h2>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-field">
+                <label>Selecionar Ciclista</label>
+                <select id="selCiclistaCadastro" required></select>
+              </div>
+              <div class="form-field">
+                <label>Etapa (1 a 21)</label>
+                <input type="number" id="inpNumEtapa" min="1" max="21" value="1" required />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-field">
+                <label>Data da Prova</label>
+                <input type="date" id="inpDataEtapa" value="2026-07-05" required />
+              </div>
+              <div class="form-field">
+                <label>Hora de Largada</label>
+                <input type="time" id="inpHoraInicial" value="11:30" required />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-field">
+                <label>Distância Oficial (km)</label>
+                <input type="number" id="inpDistancia" step="0.1" min="1" value="165.0" required />
+              </div>
+              <div class="form-field">
+                <label>Tipo de Terreno</label>
+                <select id="inpTerreno">
+                  <option value="Plana">Plana</option>
+                  <option value="Ondulada">Ondulada</option>
+                  <option value="Alta Montanha">Alta Montanha</option>
+                  <option value="Contrarrelógio">Contrarrelógio</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row three">
+              <div class="form-field">
+                <label>Duração (Horas)</label>
+                <input type="number" id="inpDurH" min="0" max="23" value="3" required />
+              </div>
+              <div class="form-field">
+                <label>Minutos (0–59)</label>
+                <input type="number" id="inpDurM" min="0" max="59" value="48" required />
+              </div>
+              <div class="form-field">
+                <label>Segundos (0–59)</label>
+                <input type="number" id="inpDurS" min="0" max="59" value="22" required />
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-gold btn-block">Registrar Tempo Cronometrado</button>
+          </form>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- MODAL DE TELEMETRIA INDIVIDUAL DO CICLISTA -->
+  <div id="riderModal" class="modal-backdrop hidden">
+    <div class="modal-dialog glass-card">
+      <button id="btnCloseModal" class="modal-close" aria-label="Fechar">✕</button>
+      <div id="riderModalContent"></div>
+    </div>
+  </div>
+
+  <!-- CONTAINER DE TOASTS -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

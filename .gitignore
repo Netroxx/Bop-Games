@@ -1,0 +1,14 @@
+# Compiled Java class files
+out/
+bin/
+*.class
+
+# CSV runtime exports
+bop_games_resultados.csv
+
+# IDE & OS files
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
